@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Follower Growth Stats</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h2 { margin-bottom: 5px; }
+    small { color: #555; }
+    table { border-collapse: collapse; margin-top: 15px; }
+    th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: center; }
+    input[type="number"] { width: 100px; }
+    button { margin-top: 15px; padding: 8px 16px; cursor: pointer; }
+    #summary { margin-top: 15px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>Follower Growth Calculator</h2>
+  <small>Enter followers for each month, then click Calculate.</small>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Month</th>
+        <th>Followers</th>
+        <th>MoM Growth %</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Jan</td>
+        <td><input type="number" id="m1" value="6500" /></td>
+        <td>-</td>
+      </tr>
+      <tr>
+        <td>Feb</td>
+        <td><input type="number" id="m2" /></td>
+        <td id="g2">-</td>
+      </tr>
+      <tr>
+        <td>Mar</td>
+        <td><input type="number" id="m3" /></td>
+        <td id="g3">-</td>
+      </tr>
+      <tr>
+        <td>Apr</td>
+        <td><input type="number" id="m4" /></td>
+        <td id="g4">-</td>
+      </tr>
+      <tr>
+        <td>May</td>
+        <td><input type="number" id="m5" /></td>
+        <td id="g5">-</td>
+      </tr>
+      <tr>
+        <td>Jun</td>
+        <td><input type="number" id="m6" /></td>
+        <td id="g6">-</td>
+      </tr>
+      <tr>
+        <td>Jul</td>
+        <td><input type="number" id="m7" /></td>
+        <td id="g7">-</td>
+      </tr>
+      <tr>
+        <td>Aug</td>
+        <td><input type="number" id="m8" /></td>
+        <td id="g8">-</td>
+      </tr>
+      <tr>
+        <td>Sep</td>
+        <td><input type="number" id="m9" /></td>
+        <td id="g9">-</td>
+      </tr>
+      <tr>
+        <td>Oct</td>
+        <td><input type="number" id="m10" /></td>
+        <td id="g10">-</td>
+      </tr>
+      <tr>
+        <td>Nov</td>
+        <td><input type="number" id="m11" /></td>
+        <td id="g11">-</td>
+      </tr>
+      <tr>
+        <td>Dec</td>
+        <td><input type="number" id="m12" value="9800" /></td>
+        <td id="g12">-</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <button onclick="calculateGrowth()">Calculate</button>
+
+  <div id="summary"></div>
+
+  <script>
+    function calculateGrowth() {
+      const months = 12;
+      const values = [];
+      for (let i = 1; i <= months; i++) {
+        const v = parseFloat(document.getElementById('m' + i).value);
+        values[i] = isNaN(v) ? null : v;
+      }
+
+      // Overall growth (first non-null to last non-null)
+      const firstIndex = values.findIndex((v, i) => i > 0 && v !== null);
+      let lastIndex = -1;
+      for (let i = months; i >= 1; i--) {
+        if (values[i] !== null) {
+          lastIndex = i;
+          break;
+        }
+      }
+
+      const summaryDiv = document.getElementById('summary');
+
+      if (firstIndex === -1 || lastIndex === -1 || firstIndex === lastIndex) {
+        summaryDiv.textContent = 'Please enter at least two months to calculate growth.';
+      } else {
+        const firstVal = values[firstIndex];
+        const lastVal = values[lastIndex];
+        const totalGrowth = ((lastVal - firstVal) / firstVal) * 100; // overall growth %
+        summaryDiv.textContent =
+          `Overall growth from ${monthName(firstIndex)} to ${monthName(lastIndex)}: ` +
+          `${totalGrowth.toFixed(2)}%`;
+      }
+
+      // MoM growth for each month: (current - previous) / previous * 100
+      for (let i = 2; i <= months; i++) {
+        const cell = document.getElementById('g' + i);
+        const curr = values[i];
+        const prev = values[i - 1];
+
+        if (curr === null || prev === null || prev === 0) {
+          cell.textContent = '-';
+          continue;
+        }
+
+        const mom = ((curr - prev) / prev) * 100;
+        cell.textContent = mom.toFixed(2) + '%';
+      }
+    }
+
+    function monthName(i) {
+      const names = [
+        '', 'Jan','Feb','Mar','Apr','May','Jun',
+        'Jul','Aug','Sep','Oct','Nov','Dec'
+      ];
+      return names[i];
+    }
+  </script>
+</body>
+</html>
